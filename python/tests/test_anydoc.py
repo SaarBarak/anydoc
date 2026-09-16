@@ -196,7 +196,7 @@ class AnydocTest(unittest.TestCase):
         exported = {name for name in dir(anydoc._anydoc) if not name.startswith("_")}
         self.assertEqual(stubbed, exported)
         # __init__.py re-exports the whole module, plus what it adds itself.
-        added = {"Format", "HostedError", "Ocr", "ParseMode"}
+        added = {"Format", "HostedError", "AzureError", "Ocr", "ParseMode"}
         self.assertEqual(set(anydoc.__all__), exported | added)
 
 
