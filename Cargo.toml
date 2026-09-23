@@ -5,7 +5,7 @@ exclude = ["fuzz"]
 
 [package]
 name = "anydoc"
-version = "0.2.5"
+version = "0.2.4"
 edition = "2024"
 # Edition 2024 needs 1.85; zip raises it to 1.88.
 rust-version = "1.88"
@@ -29,23 +29,42 @@ encoding_rs = "0.8.35"
 log = "0.4"
 pdf-inspector = "1.14.2"
 quick-xml = "0.41.0"
-zip = { version = "9.5.1", default-features = false, features = ["deflate"] }
+zip = { version = "8.6.0", default-features = false, features = ["deflate"] }
 
 [profile.release]
 lto = "thin"
 strip = "symbols"
 
 # --- RTL-fix overrides -----------------------------------------------------
-# Redirects the crates.io `pdf-inspector` dependency above to our fork, which
-# carries the RTL logical-order fix. Line 31 stays untouched so merges from
-# upstream never conflict here; only this block is ours.
+# Redirects the crates.io `pdf-inspector` dependency above to our fork. The
+# dependency line stays untouched so merges from upstream never conflict
+# here; only this block is ours.
 #
-# The pin is a tag, not a branch, so builds are reproducible: `v<upstream
-# version>-rtl-fix.<n>`. Bump the suffix for every RTL-fix change and update
-# the tag here. See RTL-FIX.md for the full procedure.
+# Upstream shipped its own RTL visual-order fix in 1.16.0 (firecrawl#440,
+# firecrawl#441) and we now use it as-is. The fork carries only the two
+# patches upstream still lacks:
 #
-# The fork's crate version must stay within ^0.1.8 to satisfy line 31 — cargo
-# rejects the patch outright otherwise ("candidate versions found which didn't
-# match"). Track the RTL-fix revision with the tag, never the crate version.
+#   fix(cid) - a ToUnicode CMap that omits a CID it declares; without it
+#              Hebrew documents lose one letter everywhere it appears.
+#   fix(rtl) - a number separator flanked by digits on one side only is a
+#              neutral (UAX #9 N1/N2), not part of the number; without it
+#              ordered-list markers come out `.1` instead of `1.`.
+#
+# The pin is a tag, not a branch, so builds are reproducible:
+# `v<upstream version>-rtl-fix.<n>`. Bump the suffix for every RTL-fix change
+# and update the tag here. See RTL-FIX.md for the full procedure.
+#
+# The fork's crate version must satisfy the dependency requirement above or
+# cargo rejects the patch outright ("candidate versions found which didn't
+# match"). The fork tracks upstream's version, so keep it >= the requirement
+# and track the RTL-fix revision with the tag, never the crate version.
+#
+# This tag is pinned in a second place: `python/pyproject.toml`'s `azure`
+# extra. That extra exists because `_parse_azure` imports `pdf-inspector` as
+# a Python package, which resolves independently of the crate this redirect
+# governs -- so the two halves of one install can sit on different versions.
+# They did: the crate carried the RTL fix and the Python package did not, and
+# Hebrew came back character-reversed from whichever path went through
+# Python. Move both pins together, always.
 [patch.crates-io]
-pdf-inspector = { git = "https://github.com/SaarBarak/pdf-inspector.git", tag = "v0.1.8-rtl-fix.2" }
+pdf-inspector = { git = "https://github.com/SaarBarak/pdf-inspector.git", tag = "v1.17.0-rtl-fix.2" }
