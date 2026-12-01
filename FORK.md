@@ -302,3 +302,33 @@ without:
 - `SysAgentsHarness`'s `tests/test_document_parser.py`, the Hebrew gate —
   this repo's suite does not cover Hebrew, and a rebase that silently drops
   either pin is exactly the failure it catches.
+
+### Moving `develop` to the rebased line
+
+A rebase makes new commits, so the rebased branch is not "old `develop`
+plus more": it replaces `develop`. A merge would carry every patch twice
+(old copies and new ones) and bring back the conflicts the rebase already
+solved. This step is therefore the one allowed exception to "changes reach
+`develop` through a PR".
+
+1. **Old state:** check that the current `develop` tip already carries a
+   release tag (`git tag --points-at origin/develop`). If it does, the tag
+   is the backup. If it does not, tag it `archive/develop-<last tag>` first.
+2. **`upstream-base`:** move it to the new upstream commit
+   (`git tag -f -a upstream-base <commit>`, then
+   `git push -f origin refs/tags/upstream-base`). It marks which upstream
+   commit the patches sit on: `git log upstream-base..develop` lists exactly
+   this fork's patches. The next update starts from it.
+3. **`develop`:** force-push it to the rebased tip, with a lease on the old
+   tip so nothing pushed meanwhile is overwritten:
+   `git push --force-with-lease=develop:<old tip> origin <rebased tip>:refs/heads/develop`.
+4. **Other branches** cut from the old `develop` stay as they are, on the
+   old base. Whoever picks one up rebases it onto the new `develop` first.
+5. **Anyone with a local `develop`:** `git fetch && git reset --hard origin/develop`.
+
+Who is not affected: every consumer pins a tag (SysAgentsHarness, released
+lines), and no release tag moves.
+
+Done for the v0.2.5 move on 2026-12-01: `develop` moved from `73361b6`
+(still tag `v1.17.0-fork.5`) to the rebased line; `upstream-base` moved
+from `261fc25` to `v0.2.5` (`0a6a4fd`).
