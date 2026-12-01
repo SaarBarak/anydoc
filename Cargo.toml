@@ -40,19 +40,15 @@ strip = "symbols"
 # dependency line stays untouched so merges from upstream never conflict
 # here; only this block is ours.
 #
-# Upstream shipped its own RTL visual-order fix in 1.16.0 (firecrawl#440,
-# firecrawl#441) and we now use it as-is. The fork carries only the two
-# patches upstream still lacks:
-#
-#   fix(cid) - a ToUnicode CMap that omits a CID it declares; without it
-#              Hebrew documents lose one letter everywhere it appears.
-#   fix(rtl) - a number separator flanked by digits on one side only is a
-#              neutral (UAX #9 N1/N2), not part of the number; without it
-#              ordered-list markers come out `.1` instead of `1.`.
+# The fork sits on upstream pdf-inspector 1.27.1 and carries the Hebrew
+# patches upstream still lacks (see that repo's FORK.md): a final-letter
+# check on the visual/logical verdict, a CID a ToUnicode CMap omits read from
+# the font, and three fixes for regressions upstream's bidi read-back (#552)
+# brought to Hebrew documents — glued words, inverted brackets, bullets
+# moved to the end of a line.
 #
 # The pin is a tag, not a branch, so builds are reproducible:
-# `v<upstream version>-rtl-fix.<n>`. Bump the suffix for every RTL-fix change
-# and update the tag here. See RTL-FIX.md for the full procedure.
+# `v<pdf-inspector upstream version>-fork.<n>`. See RTL-FIX.md.
 #
 # The fork's crate version must satisfy the dependency requirement above or
 # cargo rejects the patch outright ("candidate versions found which didn't
@@ -67,4 +63,4 @@ strip = "symbols"
 # Hebrew came back character-reversed from whichever path went through
 # Python. Move both pins together, always.
 [patch.crates-io]
-pdf-inspector = { git = "https://github.com/SaarBarak/pdf-inspector.git", tag = "v1.17.0-fork.1" }
+pdf-inspector = { git = "https://github.com/SaarBarak/pdf-inspector.git", tag = "v1.27.1-fork.1" }
