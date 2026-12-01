@@ -56,12 +56,12 @@ Current alignment:
 
 | Repo                      | Upstream base | Fork tag           | Pinned SHA |
 | ------------------------- | -------------- | ------------------- | ---------- |
-| `SaarBarak/pdf-inspector` | 1.17.0          | `v1.17.0-fork.1`    | `cfc86792` |
-| `SaarBarak/anydoc`        | 0.2.4           | `v1.17.0-fork.1`    | this branch |
+| `SaarBarak/pdf-inspector` | 1.27.1          | `v1.27.1-fork.1`    | `13b71e1b` |
+| `SaarBarak/anydoc`        | 0.2.5           | `v0.2.5-fork.1`     | this branch |
 
-The two repos share the fork tag name but sit on different upstream
-versions — the tag names the pdf-inspector base, because that is what the
-patch pins.
+Up to `v1.17.0-fork.5` both repos used the pdf-inspector version in their
+tags. From `v0.2.5-fork.1` on, each repo's tag carries its own upstream
+version (see `FORK.md`, "Tag naming").
 
 ### What each revision carries
 
@@ -72,6 +72,7 @@ patch pins.
 | `v1.17.0-rtl-fix.1` | Adopts upstream's own RTL fix; retires our `src/rtl.rs`; keeps the CID fix and adds a UAX #9 number-separator fix |
 | `v1.17.0-rtl-fix.2` | Adds an orthographic override for documents upstream's visual/logical verdict gets wrong |
 | `v1.17.0-fork.1`    | No RTL content. Lets the Python bindings build without the native OCR path (`python = ["pyo3"]`, 99 crates instead of 262) — the anydoc fork's Python `ocr` extra now pays that cost instead of pulling in ONNX/PDFium/TLS on every install |
+| `v1.27.1-fork.1`    | pdf-inspector moves to upstream 1.27.1: re-ports the orthography override and the CID fix, drops the number-separator fix (upstream covers it), adds three fixes for upstream #552 on Hebrew (glued words, inverted brackets, bullets read last) |
 
 The `.2` fix is not RTL-specific, but it surfaced through Hebrew: producers that
 omit one glyph from the ToUnicode CMap make that letter disappear from every

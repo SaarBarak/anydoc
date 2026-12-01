@@ -32,10 +32,16 @@ the fork can shrink back to wiring.
 
 ## Frozen base
 
-`upstream-base` tag → `firecrawl/anydoc` @ `261fc25` (2026-08-27, "Update
-README.md"). Upstream has not moved since (0 commits ahead as of
-2026-09-16) — this fork is currently fully caught up with its own upstream,
-unlike `pdf-inspector`'s (see that repo's `FORK.md`).
+`upstream-base` → `firecrawl/anydoc` @ `0a6a4fd`, tag `v0.2.5` (2026-11-18,
+"chore: release v0.2.5 (#231)"). Moved from `261fc25` (2026-08-27) in
+SysAgentsHarness#604. The rebase onto it merged upstream's Parse mode
+option for `ocr="hosted"` (#199) with this fork's OCR dispatch in
+`anydoc/__init__.py`: both `to_markdown` and `to_markdown_bytes` take
+`parse_mode` and `on_progress`.
+
+pdf-inspector is pinned to `v1.27.1-fork.1` (upstream 1.27.1 plus that
+fork's patches; see its `FORK.md`). anydoc's Rust core compiles against it
+unchanged.
 
 ## What's on top of the base, in order
 
@@ -257,18 +263,29 @@ is still on the old tag after both are bumped. Reinstall the extra before
 believing a Hebrew result.
 
 This repo's own test suite doesn't cover Hebrew — the real regression gate
-is `tests/test_document_parser.py` in `SysAgentsHarness`. Tag the result
-`vX.Y.Z-fork.N` once that passes — not `-rtl-fix.N`. That suffix named this
-fork's first patch, not what a tag off `develop` actually is now that it
-also carries the OCR dispatch and page-health routing (unrelated to RTL);
-`pdf-inspector`'s own fork made the identical correction for the identical
-reason (see its `FORK.md`, "Tag naming"). Existing `-rtl-fix.N` tags on
-this repo stay as they are — immutable history, still referenced by name
-from `SysAgentsHarness`'s and this repo's own install docs.
+is `tests/test_document_parser.py` in `SysAgentsHarness`. Then tag this
+repo's release.
+
+**Tag naming, from `v0.2.5-fork.1` on: `v<anydoc upstream version>-fork.N`.**
+Tags up to `v1.17.0-fork.5` carried *pdf-inspector's* version, which said
+nothing about which anydoc they were. Each fork's tag now carries its own
+upstream version, the rule `pdf-inspector`'s fork already follows. The
+pdf-inspector tag inside a release is named next to the pin in
+`Cargo.toml` and in `RTL-FIX.md`'s alignment table.
+
+So `v0.2.5-fork.1` is **newer** than `v1.17.0-fork.5`, though it sorts
+below it. Existing tags stay as they are — immutable history, still
+referenced by name from `SysAgentsHarness` and this repo's install docs.
 
 ## If we ever need a newer anydoc upstream base
 
 Move `upstream-base` to the new commit, rebase `develop` onto it.
+
+**Resolve conflicts hunk by hunk, never by taking one side's whole file.**
+At the v0.2.5 move, `git checkout --theirs Cargo.toml` silently dropped
+upstream's version bump and its `zip` security update. After the rebase,
+check that every line upstream added between the old and new base is
+present (see SysAgentsHarness#604, Step 4).
 
 **Expect real conflicts now.** This used to be close to free, because no
 commit here touched anydoc's own code — only `Cargo.toml`, CI and docs. The
